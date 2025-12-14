@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tanthra - The Complete Store</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f4f6fb; }
+    header { background: linear-gradient(135deg, #2c2c54, #40407a); color: #fff; padding: 20px; text-align: center; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 25px; background: #1e1e3f; position: sticky; top: 0; z-index: 100; }
+    nav .logo { font-size: 20px; font-weight: bold; color: #fff; }
+    nav ul { list-style: none; display: flex; margin: 0; padding: 0; }
+    nav ul li { margin-left: 20px; }
+    nav ul li a { color: #fff; text-decoration: none; position: relative; cursor: pointer; }
+    nav ul li a::after { content: ''; position: absolute; width: 0; height: 2px; background: #34ace0; left: 0; bottom: -4px; transition: width 0.3s; }
+    nav ul li a:hover::after { width: 100%; }
+
+    .container { padding: 30px; }
+    .hidden { display: none; }
+
+    /* Categories */
+    .categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; }
+    .category-card { background: #fff; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
+    .category-card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(0,0,0,0.15); }
+    .category-card img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; }
+
+    /* Products */
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .card { background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); animation: fadeIn 0.4s; }
+    .card img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; }
+    .price { font-weight: bold; color: #40407a; }
+    button { padding: 8px 14px; margin-top: 8px; border: none; border-radius: 20px; cursor: pointer; }
+    .cart-btn { background: #34ace0; color: #fff; }
+    .wish-btn { background: #ff5252; color: #fff; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; }
+    .modal-content { background: #fff; padding: 25px; border-radius: 10px; width: 360px; }
+    input { width: 100%; padding: 10px; margin: 8px 0; }
+
+    footer { background: #1e1e3f; color: #fff; text-align: center; padding: 12px; margin-top: 40px; }
+
+    @keyframes fadeIn { from {opacity:0; transform: translateY(10px);} to {opacity:1;} }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Tanthra – The Complete Store</h1>
+  <p>Fashion • Utilities • Lifestyle</p>
+</header>
+
+<nav>
+  <div class="logo">Tanthra</div>
+  <ul>
+    <li><a onclick="showHome()">Home</a></li>
+    <li><a onclick="openLogin()">Login</a></li>
+    <li><a onclick="showCart()">Cart</a></li>
+    <li><a onclick="showOrders()">Orders</a></li>
+    <li><a onclick="showAdmin()">Admin</a></li>
+  </ul>
+</nav>
+
+<!-- HOME -->
+<div class="container" id="home">
+  <h2>Shop by Category</h2>
+  <div class="categories">
+    <div class="category-card" onclick="loadProducts()"><img src="https://via.placeholder.com/300" /><h3>Fashion</h3></div>
+    <div class="category-card" onclick="loadProducts()"><img src="https://via.placeholder.com/300" /><h3>Utilities</h3></div>
+    <div class="category-card" onclick="loadProducts()"><img src="https://via.placeholder.com/300" /><h3>Lifestyle</h3></div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="container hidden" id="products">
+  <h2>Products</h2>
+  <div class="products">
+    <div class="card"><img src="https://via.placeholder.com/200" /><h3>Premium Shirt</h3><p class="price">₹1499</p><button class="cart-btn" onclick="addToCart('Premium Shirt',1499)">Add to Cart</button></div>
+    <div class="card"><img src="https://via.placeholder.com/200" /><h3>Utility Kit</h3><p class="price">₹899</p><button class="cart-btn" onclick="addToCart('Utility Kit',899)">Add to Cart</button></div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="container hidden" id="cart">
+  <h2>Your Cart</h2>
+  <table id="cartTable"><tr><th>Item</th><th>Price</th></tr></table>
+  <h3 id="total"></h3>
+  <button class="cart-btn" onclick="showCheckout()">Checkout</button>
+</div>
+
+<!-- CHECKOUT -->
+<div class="container hidden" id="checkout">
+  <h2>Checkout</h2>
+  <p>Payment Gateway (Razorpay / UPI Ready)</p>
+  <button class="cart-btn" onclick="placeOrder()">Pay Now</button>
+</div>
+
+<!-- ORDERS -->
+<div class="container hidden" id="orders">
+  <h2>Order Tracking</h2>
+  <input placeholder="Enter Order ID" />
+  <button class="cart-btn">Track</button>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="container hidden" id="admin">
+  <h2>Admin Dashboard</h2>
+  <table>
+    <tr><th>Order ID</th><th>Customer</th><th>Status</th></tr>
+    <tr><td>#TN123</td><td>User</td><td>Shipped</td></tr>
+  </table>
+</div>
+
+<!-- LOGIN -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <h3>Login</h3>
+    <input placeholder="Email" />
+    <input placeholder="Password" type="password" />
+    <button class="cart-btn" onclick="openOTP()">Login</button>
+    <p>New user? <a onclick="openRegister()">Create Account</a></p>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="modal" id="registerModal">
+  <div class="modal-content">
+    <h3>Create Account</h3>
+    <input placeholder="Name" />
+    <input placeholder="Email" />
+    <input placeholder="Password" type="password" />
+    <button class="cart-btn" onclick="openOTP()">Register</button>
+  </div>
+</div>
+
+<!-- OTP -->
+<div class="modal" id="otpModal">
+  <div class="modal-content">
+    <h3>OTP Verification</h3>
+    <input placeholder="Enter OTP" />
+    <button class="cart-btn" onclick="verifyOTP()">Verify</button>
+  </div>
+</div>
+
+<footer>© 2025 Tanthra – The Complete Store</footer>
+
+<script>
+  let cart = []; let total = 0;
+  function hideAll(){['home','products','cart','checkout','orders','admin'].forEach(id=>document.getElementById(id).classList.add('hidden'));}
+  function showHome(){hideAll();document.getElementById('home').classList.remove('hidden');}
+  function loadProducts(){hideAll();document.getElementById('products').classList.remove('hidden');}
+  function showCart(){hideAll();document.getElementById('cart').classList.remove('hidden');}
+  function showCheckout(){hideAll();document.getElementById('checkout').classList.remove('hidden');}
+  function showOrders(){hideAll();document.getElementById('orders').classList.remove('hidden');}
+  function showAdmin(){hideAll();document.getElementById('admin').classList.remove('hidden');}
+
+  function addToCart(item,price){cart.push({item,price});total+=price;renderCart();}
+  function renderCart(){const table=document.getElementById('cartTable');table.innerHTML='<tr><th>Item</th><th>Price</th></tr>';cart.forEach(c=>table.innerHTML+=`<tr><td>${c.item}</td><td>₹${c.price}</td></tr>`);document.getElementById('total').innerText='Total: ₹'+total;}
+  function placeOrder(){alert('Payment Successful! Order ID: TN'+Math.floor(Math.random()*1000));showOrders();}
+
+  function openLogin(){document.getElementById('loginModal').style.display='flex';}
+  function openRegister(){document.getElementById('loginModal').style.display='none';document.getElementById('registerModal').style.display='flex';}
+  function openOTP(){document.querySelectorAll('.modal').forEach(m=>m.style.display='none');document.getElementById('otpModal').style.display='flex';}
+  function verifyOTP(){alert('Login Successful');document.getElementById('otpModal').style.display='none';}
+</script>
+
+</body>
+</html>
